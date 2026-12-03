@@ -1,0 +1,106 @@
+---
+// Share card for Code: the terminal, a prompt, "# title" and the block cursor.
+import Prompt from "../code/Prompt.astro";
+import Texture from "../site/Texture.astro";
+import type { OgCard } from "../../lib/og";
+
+interface Props {
+  card: OgCard;
+}
+
+const { card } = Astro.props;
+const { length } = card.title;
+const size = length > 56 ? 52 : length > 36 ? 62 : length > 22 ? 76 : 96;
+---
+
+<div class="og-card" data-og-card>
+  <Texture />
+  <div class="content">
+    <div class="prompt-row">{card.prompt && <Prompt path={card.prompt.path} cmd={card.prompt.cmd} />}</div>
+    <h1 class="title" data-og-title style={`font-size: ${size}px`}>
+      <span class="hash">#</span>{" "}{card.title}<span class="og-cursor"></span>
+    </h1>
+    <p class="foot">
+      <span class="wordmark"><span class="mark"></span>{card.site}</span>
+      {card.tags && <span class="tags">{card.tags.map((tag) => `[${tag}]`).join(" ")}</span>}
+    </p>
+  </div>
+</div>
+
+<style>
+  .og-card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--page-bg);
+  }
+
+  .content {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 72px 54px;
+    font-family: var(--font-jetbrains);
+  }
+
+  .prompt-row {
+    min-height: 44px;
+    font-size: 26px;
+  }
+
+  .title {
+    margin: 0;
+    color: var(--bright);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+
+  .hash {
+    color: var(--accent);
+  }
+
+  /* The site's block cursor, at the title's size. It never blinks here. */
+  .og-cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.95em;
+    margin-left: 0.18em;
+    vertical-align: -0.1em;
+    background: var(--accent);
+    box-shadow: 0 0 24px rgba(110, 231, 160, 0.55);
+    animation: none;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 26px;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--bright);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .mark {
+    width: 16px;
+    height: 30px;
+    background: var(--accent);
+  }
+
+  .tags {
+    color: var(--amber);
+  }
+</style>

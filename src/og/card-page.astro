@@ -1,0 +1,92 @@
+---
+// Share-image card pages: /og lists every card and /og/<page path> shows one
+// at 1200×630. `npm run og` screenshots them into public/og. astro.config.mjs
+// adds this route in `astro dev` only: as a file in src/pages it would stay
+// out of dist/ but still change how the real pages' CSS is bundled.
+import type { GetStaticPaths } from "astro";
+import { Font } from "astro:assets";
+import CodeCard from "../components/og/CodeCard.astro";
+import HpCard from "../components/og/HpCard.astro";
+import OnCard from "../components/og/OnCard.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPosts } from "../lib/get-posts";
+import { ogCardPath, ogCards, ogHash, type OgCard } from "../lib/og";
+import "../styles/themes/hp.css";
+import "../styles/themes/code.css";
+import "../styles/themes/on.css";
+
+export const getStaticPaths = (async () => {
+  const cards = ogCards(await getPosts());
+  return [
+    { params: { card: undefined }, props: { cards } },
+    ...cards.map((card) => ({ params: { card: ogCardPath(card.path).replace("/og/", "") }, props: { card, cards } })),
+  ];
+}) satisfies GetStaticPaths;
+
+interface Props {
+  card?: OgCard;
+  cards: OgCard[];
+}
+
+const { card, cards } = Astro.props;
+const Card = { hp: HpCard, code: CodeCard, on: OnCard };
+const Shown = card && Card[card.theme];
+---
+
+<BaseLayout theme={card?.theme ?? "hp"} title="Share image" description="Share image" noindex>
+  <Fragment slot="head">
+    {
+      (!card || card.theme === "hp") && (
+        <>
+          <Font cssVariable="--font-fraunces" />
+          <Font cssVariable="--font-source-sans" />
+          <Font cssVariable="--font-jetbrains" />
+        </>
+      )
+    }
+    {card?.theme === "code" && <Font cssVariable="--font-jetbrains" />}
+    {
+      card?.theme === "on" && (
+        <>
+          <Font cssVariable="--font-holtwood" />
+          <Font cssVariable="--font-alfa" />
+          <Font cssVariable="--font-oswald" />
+        </>
+      )
+    }
+  </Fragment>
+  {
+    Shown ? (
+      <Shown card={card} />
+    ) : (
+      <main class="index">
+        <h1>Share images</h1>
+        <p>
+          One card per page. Run <code>npm run og</code> to turn them into <code>public/og</code>.
+        </p>
+        <ul>
+          {cards.map((each) => (
+            <li>
+              <a href={ogCardPath(each.path)} data-og-path={each.path} data-og-hash={ogHash(each)}>
+                {each.path}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </main>
+    )
+  }
+</BaseLayout>
+
+<style is:global>
+  body {
+    margin: 0;
+  }
+</style>
+
+<style>
+  .index {
+    padding: 32px;
+    font-family: var(--body-font);
+  }
+</style>

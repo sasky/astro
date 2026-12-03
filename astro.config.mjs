@@ -5,6 +5,17 @@ import { onTips } from "./src/markdown/on-tips";
 import { metaToData } from "./src/shiki/meta-to-data";
 import terminal from "./src/shiki/sasky-terminal.json" with { type: "json" };
 
+// The share-image card pages (/og, /og/<page path>) exist in `astro dev` only;
+// `npm run og` screenshots them. See src/og/card-page.astro.
+const ogCardPages = {
+  name: "og-card-pages",
+  hooks: {
+    "astro:config:setup": ({ command, injectRoute }) => {
+      if (command === "dev") injectRoute({ pattern: "/og/[...card]", entrypoint: "./src/og/card-page.astro" });
+    },
+  },
+};
+
 const subsets = ["latin", "latin-ext"];
 const common = { provider: fontProviders.fontsource(), subsets, formats: ["woff2"], display: "swap" };
 
@@ -64,5 +75,5 @@ export default defineConfig({
     processor: satteri({ hastPlugins: [onTips] }),
     shikiConfig: { theme: terminal, transformers: [metaToData] },
   },
-  integrations: [mdx()],
+  integrations: [mdx(), ogCardPages],
 });
