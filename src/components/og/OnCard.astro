@@ -1,0 +1,152 @@
+---
+// Share card for Meditations: the handbill frame, the eye and the title.
+import Eye from "../on/Eye.astro";
+import Fleuron from "../site/Fleuron.astro";
+import Manicule from "../site/Manicule.astro";
+import Texture from "../site/Texture.astro";
+import { SECTIONS } from "../../data/sections";
+import { SITE } from "../../data/site";
+import { ordinalWord } from "../../lib/format";
+import type { OgCard } from "../../lib/og";
+
+interface Props {
+  card: OgCard;
+}
+
+const { card } = Astro.props;
+const { length } = card.title;
+const size = length > 44 ? 44 : length > 30 ? 54 : length > 20 ? 66 : 82;
+const isPost = card.number !== undefined;
+---
+
+<div class="og-card" data-og-card>
+  <Texture />
+  <div class="frame">
+    <div class="bill">
+      <span class="corner tl"><Fleuron /></span>
+      <span class="corner tr"><Fleuron /></span>
+      <span class="corner bl"><Fleuron /></span>
+      <span class="corner br"><Fleuron /></span>
+      {
+        isPost ? (
+          <p class="now">
+            <Manicule /> !Meditation the {ordinalWord(card.number!)}! <Manicule dir="left" />
+          </p>
+        ) : (
+          <p class="presents">Cameron Grant of Wellington, Aotearoa, presents</p>
+        )
+      }
+      <div class="eye-wrap"><Eye /></div>
+      <h1 class="title on-inline" data-og-title style={`font-size: ${size}px`}>{card.title}</h1>
+      <p class="series">
+        {isPost && <>{SECTIONS.on.title} <span>·</span></>}
+        {SITE.name}
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .og-card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--kraft);
+    color: var(--ink-on);
+  }
+
+  .frame {
+    position: absolute;
+    inset: 26px;
+    z-index: 1;
+    box-sizing: border-box;
+    padding: 6px;
+    border: 3px solid var(--ink-on);
+  }
+
+  .bill {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 22px 70px 20px;
+    border: 1px solid var(--ink-on);
+    text-align: center;
+  }
+
+  .corner {
+    position: absolute;
+  }
+
+  .tl {
+    top: 8px;
+    left: 8px;
+  }
+
+  .tr {
+    top: 8px;
+    right: 8px;
+  }
+
+  .bl {
+    bottom: 8px;
+    left: 8px;
+  }
+
+  .br {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .now,
+  .presents,
+  .title,
+  .series {
+    margin: 0;
+  }
+
+  .now {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--font-alfa);
+    font-size: 30px;
+  }
+
+  .presents,
+  .series {
+    font-family: var(--font-oswald);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .presents {
+    padding-top: 6px;
+    letter-spacing: 0.12em;
+  }
+
+  /* The eye is 640×300 on the listing; here it's scaled to leave room for the title. */
+  .eye-wrap {
+    margin: -34px 0 -40px;
+    zoom: 0.78;
+  }
+
+  .title {
+    max-width: 100%;
+    font-family: var(--font-holtwood);
+    font-weight: 400;
+    line-height: 1.08;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .series span {
+    margin: 0 8px;
+  }
+</style>
