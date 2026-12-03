@@ -13,6 +13,7 @@ interface Props {
 const { id, title, caption } = Astro.props;
 // The card's label names the act: the caption up to its dash ("Lorde — Royals" → "Lorde").
 const name = caption?.split(/\s+[—–-]\s+/)[0].trim() || "Video";
+const label = `${name} · YouTube`;
 ---
 
 <figure class="video">
@@ -21,12 +22,13 @@ const name = caption?.split(/\s+[—–-]\s+/)[0].trim() || "Video";
     href={`https://www.youtube.com/watch?v=${id}`}
     data-video-id={id}
     data-video-title={title}
-    aria-label={`Play video: ${title}`}
+    {/* Ends with the visible label, so voice control can use it (WCAG 2.5.3). */}
+    aria-label={`Play video: ${title}, ${label}`}
   >
     <span class="vid-play" aria-hidden="true">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg>
     </span>
-    <span class="vid-label" aria-hidden="true">{name} · YouTube</span>
+    <span class="vid-label" aria-hidden="true">{label}</span>
   </a>
   {caption && <figcaption class="vid-caption">{caption}</figcaption>}
 </figure>

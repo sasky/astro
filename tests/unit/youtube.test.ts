@@ -12,7 +12,7 @@ beforeAll(async () => {
 test("links to YouTube with an accessible name", async () => {
   const html = await container.renderToString(YouTube, { props: lorde });
   expect(html).toContain('href="https://www.youtube.com/watch?v=u7T64Qo3bdU"');
-  expect(html).toContain('aria-label="Play video: Lorde, Royals, live 2013"');
+  expect(html).toContain('aria-label="Play video: Lorde, Royals, live 2013, Video · YouTube"');
 });
 
 test("makes no requests to YouTube before a click", async () => {
