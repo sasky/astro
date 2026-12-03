@@ -47,6 +47,7 @@ Other optional fields (`src/content.config.ts` has the full schema):
 
 Notes by section:
 
+- **Descriptions** can strike words out with `~~`: `Top ~~Ten~~ Nine`. The On pages and the tag lists show them crossed out; the meta description and the feed leave them out.
 - **Dates** are date-only and always shown in UTC, so the day never shifts.
 - **On posts:** headings written as `## 1. Tip` become Roman-numbered tips (`src/markdown/on-tips.ts`). Plain `##` headings get the essay style.
 - **Code posts:** fences take a caption with a `title`: ` ```bash title="composer.json" `.

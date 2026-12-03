@@ -1,6 +1,7 @@
 ---
 // On listing (handbill theme). Values: Site-On-List.dc.html.
 import Manicule from "../../components/site/Manicule.astro";
+import Struck from "../../components/site/Struck.astro";
 import Bill from "../../components/on/Bill.astro";
 import DiamondRule from "../../components/on/DiamondRule.astro";
 import DoubleRule from "../../components/on/DoubleRule.astro";
@@ -46,7 +47,7 @@ const latestExcerpt = latest && (latest.data.excerpt ?? excerpt(latest.body ?? "
               <a href={postUrl(latest)}>{latest.data.title}</a>
             </h2>
             <DiamondRule />
-            <p class="headliner-description">{latest.data.description}</p>
+            <p class="headliner-description"><Struck text={latest.data.description} /></p>
             <div class="headliner-box">
               {latestExcerpt && <p class="excerpt">{latestExcerpt}</p>}
               <p class="byline">
