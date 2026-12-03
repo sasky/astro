@@ -3,6 +3,7 @@
 // the left; title, description and tags on the right. Flat, no card.
 // Values: article.entry in Site-Life-List.dc.html.
 import SectionChip from "../site/SectionChip.astro";
+import Struck from "../site/Struck.astro";
 import TagLinks from "../site/TagLinks.astro";
 import { formatDateISO, formatDateLong } from "../../lib/format";
 import type { PostEntry } from "../../lib/get-posts";
@@ -29,7 +30,7 @@ const { title, description, pubDate, section, tags } = post.data;
   <div class="row-main">
     {chip && <SectionChip section={section} />}
     <h3 class="row-title"><a href={postUrl(post)}>{title}</a></h3>
-    <p class="row-desc">{description}</p>
+    <p class="row-desc"><Struck text={description} /></p>
     <TagLinks tags={tags} theme="hp" current={currentTag} />
   </div>
 </article>

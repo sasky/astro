@@ -9,7 +9,7 @@ import { SECTIONS } from "../../data/sections";
 import HpLayout from "../../layouts/HpLayout.astro";
 import { getPosts } from "../../lib/get-posts";
 import { neighbours } from "../../lib/posts";
-import { readingTime } from "../../lib/text";
+import { readingTime, withoutStruck } from "../../lib/text";
 import { pageTitle } from "../../lib/title";
 
 export const getStaticPaths = (async () => {
@@ -24,7 +24,7 @@ const { Content } = await render(post);
 
 <HpLayout
   title={pageTitle(title, SECTIONS.life.title)}
-  description={metaDescription ?? description}
+  description={metaDescription ?? withoutStruck(description)}
   ogType="article"
   texture={0.6}
 >

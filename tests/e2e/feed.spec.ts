@@ -25,7 +25,7 @@ test("RSS feed is well-formed, self-linked and categorised", async ({ page, requ
   expect(feed.title).toBe("sasky.nz");
   expect(feed.language).toBe("en-nz");
   expect(feed.self).toEqual([["self", "https://sasky.nz/rss.xml", "application/rss+xml"]]);
-  expect(feed.items).toHaveLength(7);
+  expect(feed.items).toHaveLength(8);
   expect(feed.items.map(({ link }) => link)).not.toContainEqual(expect.stringContaining("/about"));
   const categories = (path: string) => feed.items.find(({ link }) => link === `https://sasky.nz${path}`)?.categories;
   expect(categories("/life/best-new-zealand-music")).toEqual(["Life", "music"]);

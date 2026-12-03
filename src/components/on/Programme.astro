@@ -6,6 +6,7 @@ import type { PostEntry } from "../../lib/get-posts";
 import { formatDateISO, formatDateOnShort, toRoman } from "../../lib/format";
 import { postUrl, seriesNumber } from "../../lib/posts";
 import { programmeLine } from "../../lib/text";
+import Struck from "../site/Struck.astro";
 
 interface Props {
   posts: PostEntry[];
@@ -27,7 +28,7 @@ const { posts, all } = Astro.props;
             </span>
             <span class="prog-text">
               <span class="prog-title on-inline">{post.data.title}</span>
-              <span class:list={["prog-line", { "prog-line-long": line.long }]}>{line.text}</span>
+              <span class:list={["prog-line", { "prog-line-long": line.long }]}><Struck text={line.text} /></span>
             </span>
             <span class="prog-date">
               <time datetime={formatDateISO(post.data.pubDate)}>{formatDateOnShort(post.data.pubDate)}</time>

@@ -1,0 +1,12 @@
+---
+// A post description, with any ~~struck~~ words in <s>.
+import { struckParts } from "../../lib/text";
+
+interface Props {
+  text: string;
+}
+
+const parts = struckParts(Astro.props.text);
+---
+
+{parts.map((part) => (part.struck ? <s>{part.text}</s> : part.text))}

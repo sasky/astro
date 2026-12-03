@@ -12,6 +12,7 @@ import { SECTIONS } from "../../data/sections";
 import OnLayout from "../../layouts/OnLayout.astro";
 import { getPosts } from "../../lib/get-posts";
 import { neighbours, seriesNumber } from "../../lib/posts";
+import { withoutStruck } from "../../lib/text";
 import { pageTitle } from "../../lib/title";
 
 export const getStaticPaths = (async () => {
@@ -33,7 +34,7 @@ const { Content } = await render(post);
 
 <OnLayout
   title={pageTitle(title, SECTIONS.on.title)}
-  description={metaDescription ?? description}
+  description={metaDescription ?? withoutStruck(description)}
   ogType="article"
   paper="post"
 >

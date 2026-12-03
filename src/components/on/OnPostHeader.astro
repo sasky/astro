@@ -4,6 +4,8 @@
 // Values: Site-On-Post.dc.html.
 import { SECTIONS } from "../../data/sections";
 import { formatDateISO, formatDateOn, ordinalWord } from "../../lib/format";
+import { struckText } from "../../lib/text";
+import Struck from "../site/Struck.astro";
 import DiamondRule from "./DiamondRule.astro";
 import DoubleRule from "./DoubleRule.astro";
 import NowShowing from "./NowShowing.astro";
@@ -29,7 +31,7 @@ const section = SECTIONS.on;
   <DoubleRule order="thick-thin" />
   <h1 class="title on-inline">{title}</h1>
   <DoubleRule order="thin-thick" />
-  <p class:list={["subtitle", { "subtitle-long": description.length > 60 }]}>{description}</p>
+  <p class:list={["subtitle", { "subtitle-long": struckText(description).length > 60 }]}><Struck text={description} /></p>
   <p class="byline">
     By Cameron Grant · Wellington · <time datetime={formatDateISO(pubDate)}>{formatDateOn(pubDate)}</time>
   </p>

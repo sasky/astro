@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { excerpt, firstSentence, programmeLine, readingTime } from "../../src/lib/text";
+import {
+  excerpt,
+  firstSentence,
+  programmeLine,
+  readingTime,
+  struckParts,
+  struckText,
+  withoutStruck,
+} from "../../src/lib/text";
 
 const words = (n: number) => Array(n).fill("word").join(" ");
 
@@ -51,4 +59,28 @@ test("programmeLine cuts a long description to its first sentence (G6)", () => {
     text: "Radio New Zealand has put the call out for the country folk to vote on the all-time best New Zealand songs.",
     long: true,
   });
+});
+
+const xmas = "Mr. Grant's Top ~~Ten~~ Nine Tips for Remaining Classy at the Office Xmas Party";
+
+test("firstSentence doesn't stop at a title like Mr.", () => {
+  expect(firstSentence("Mr. Grant's tips. More.")).toBe("Mr. Grant's tips.");
+  expect(firstSentence("Moment vs. past. More.")).toBe("Moment vs. past.");
+});
+
+test("struck words: split for the page, kept in its length, dropped from plain text", () => {
+  expect(struckParts("Top ~~Ten~~ Nine")).toEqual([
+    { text: "Top ", struck: false },
+    { text: "Ten", struck: true },
+    { text: " Nine", struck: false },
+  ]);
+  expect(struckParts("Plain")).toEqual([{ text: "Plain", struck: false }]);
+  expect(struckText("Top ~~Ten~~ Nine")).toBe("Top Ten Nine");
+  expect(withoutStruck("Top ~~Ten~~ Nine")).toBe("Top Nine");
+  expect(withoutStruck("Plain")).toBe("Plain");
+});
+
+test("programmeLine keeps the markers and measures what shows", () => {
+  expect(programmeLine(xmas)).toEqual({ text: xmas, long: true });
+  expect(programmeLine("Top ~~Ten~~ Nine")).toEqual({ text: "Top ~~Ten~~ Nine", long: false });
 });
