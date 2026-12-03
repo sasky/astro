@@ -14,7 +14,8 @@ beforeAll(async () => {
   container = await AstroContainer.create();
 });
 
-const render = (component: AstroComponentFactory, card: OgCard) => container.renderToString(component, { props: { card } });
+const render = (component: AstroComponentFactory, card: Omit<OgCard, "site">) =>
+  container.renderToString(component, { props: { card: { site: "sasky.nz", ...card } } });
 
 test("On post card: the eye, the series number and the title", async () => {
   const html = await render(OnCard, {
@@ -23,6 +24,7 @@ test("On post card: the eye, the series number and the title", async () => {
     kind: "post",
     title: "On Happiness",
     number: 2,
+    series: "Pseudo Philosophy Meditations",
   });
   expect(html).toMatch(/data-og-card/);
   expect(html).toMatch(/class="[^"]*\beye\b/);
@@ -39,6 +41,7 @@ test("On listing card has no series line", async () => {
     title: "Pseudo Philosophy Meditations",
   });
   expect(html).not.toContain("!Meditation the");
+  expect(html).toContain("sasky.nz");
   expect(html).toMatch(/class="[^"]*\beye\b/);
 });
 
@@ -57,6 +60,7 @@ test("Home card: the portrait, no Dymo", async () => {
     theme: "hp",
     kind: "home",
     title: "Hello, welcome to my little corner of the internet",
+    highlight: "little corner",
   });
   expect(html).toMatch(/<img[^>]+portrait/);
   expect(html).not.toMatch(/class="[^"]*\bdymo\b/);

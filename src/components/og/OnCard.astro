@@ -4,8 +4,6 @@ import Eye from "../on/Eye.astro";
 import Fleuron from "../site/Fleuron.astro";
 import Manicule from "../site/Manicule.astro";
 import Texture from "../site/Texture.astro";
-import { SECTIONS } from "../../data/sections";
-import { SITE } from "../../data/site";
 import { ordinalWord } from "../../lib/format";
 import type { OgCard } from "../../lib/og";
 
@@ -39,8 +37,8 @@ const isPost = card.number !== undefined;
       <div class="eye-wrap"><Eye /></div>
       <h1 class="title on-inline" data-og-title style={`font-size: ${size}px`}>{card.title}</h1>
       <p class="series">
-        {isPost && <>{SECTIONS.on.title} <span>·</span></>}
-        {SITE.name}
+        {card.series && <>{card.series} <span>·</span></>}
+        {card.site}
       </p>
     </div>
   </div>

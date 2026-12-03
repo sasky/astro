@@ -39,12 +39,15 @@ test("cards carry what their theme shows", () => {
     theme: "hp",
     kind: "home",
     title: "Hello, welcome to my little corner of the internet",
+    site: "sasky.nz",
+    highlight: "little corner",
   });
   expect(card("/code")).toEqual({
     path: "/code",
     theme: "code",
     kind: "listing",
     title: "Code",
+    site: "sasky.nz",
     prompt: { path: "~", cmd: "cd code" },
   });
   expect(card("/code/silverstripe-app-platform")).toEqual({
@@ -52,20 +55,42 @@ test("cards carry what their theme shows", () => {
     theme: "code",
     kind: "post",
     title: "Cheap and easy Silverstripe hosting",
+    site: "sasky.nz",
     prompt: { path: "~/code", cmd: "cat silverstripe-app-platform.md" },
     tags: ["silverstripe", "learning"],
   });
-  expect(card("/life")).toEqual({ path: "/life", theme: "hp", kind: "listing", title: "Life", label: "Life" });
+  expect(card("/life")).toEqual({
+    path: "/life",
+    theme: "hp",
+    kind: "listing",
+    title: "Life",
+    site: "sasky.nz",
+    label: "Life",
+  });
   expect(card("/life/best-new-zealand-music")).toMatchObject({ theme: "hp", kind: "post", label: "Life" });
   expect(card("/meditations")).toEqual({
     path: "/meditations",
     theme: "on",
     kind: "listing",
     title: "Pseudo Philosophy Meditations",
+    site: "sasky.nz",
   });
   // The draft is older than both, but doesn't count towards the series number.
-  expect(card("/meditations/on-happiness")).toMatchObject({ theme: "on", kind: "post", title: "On Happiness", number: 2 });
-  expect(card("/tags/music")).toEqual({ path: "/tags/music", theme: "hp", kind: "tag", title: "#music", label: "Tag" });
+  expect(card("/meditations/on-happiness")).toMatchObject({
+    theme: "on",
+    kind: "post",
+    title: "On Happiness",
+    number: 2,
+    series: "Pseudo Philosophy Meditations",
+  });
+  expect(card("/tags/music")).toEqual({
+    path: "/tags/music",
+    theme: "hp",
+    kind: "tag",
+    title: "#music",
+    site: "sasky.nz",
+    label: "Tag",
+  });
 });
 
 test("image and card paths", () => {
@@ -81,4 +106,18 @@ test("the hash changes with anything the card shows", () => {
   expect(ogHash({ ...card })).toBe(ogHash(card));
   expect(ogHash({ ...card, title: "On Joy" })).not.toBe(ogHash(card));
   expect(ogHash({ ...card, number: 3 })).not.toBe(ogHash(card));
+  // Everything a card component reads is on the card, so a change to any of it marks the image stale.
+  expect(ogHash({ ...card, site: "sasky.com" })).not.toBe(ogHash(card));
+  expect(ogHash({ ...card, series: "Meditations" })).not.toBe(ogHash(card));
+  expect(ogHash({ ...card, label: "Life" })).not.toBe(ogHash(card));
+  expect(ogHash({ ...card, tags: ["a"] })).not.toBe(ogHash(card));
+  expect(ogHash({ ...card, prompt: { path: "~", cmd: "ls" } })).not.toBe(ogHash(card));
+  const home = ogCards(posts).find((c) => c.path === "/")!;
+  expect(ogHash({ ...home, highlight: "little" })).not.toBe(ogHash(home));
+});
+
+test("the hash doesn't depend on the order of a card's keys", () => {
+  const card = ogCards(posts).find((c) => c.path === "/tags/music")!;
+  const reversed = Object.fromEntries(Object.entries(card).reverse()) as typeof card;
+  expect(ogHash(reversed)).toBe(ogHash(card));
 });

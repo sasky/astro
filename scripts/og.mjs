@@ -4,8 +4,10 @@
 // takes one 1200×630 JPEG per page, removes images for pages that are gone,
 // and records what each image shows in src/data/og-manifest.json, which
 // tests/unit/og-manifest.test.ts checks. Commit public/og and the manifest.
-// Exits 1 if a card's title doesn't fit or its font didn't load.
+// Exits 1 if a card's title doesn't fit or a font didn't load, or if port
+// 4323 is already in use.
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { glob, mkdir, readdir, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { chromium } from "playwright-core";
@@ -20,14 +22,30 @@ const MAX_TITLE_LINES = 3;
 // The same rule as ogImagePath() in src/lib/og.ts, which this script can't import.
 const imageFile = (path) => `${OUT}${path === "/" ? "/home" : path}.jpg`;
 
-const server = spawn("npx", ["astro", "dev", "--port", String(PORT), "--ignore-lock"], { stdio: "ignore" });
+// astro dev moves to the next port when its own is taken, so a busy port
+// would mean screenshotting whatever is already there.
+const portFree = (host) =>
+  new Promise((resolve) => {
+    const probe = createServer()
+      .once("error", (error) => resolve(error.code !== "EADDRINUSE"))
+      .once("listening", () => probe.close(() => resolve(true)))
+      .listen(PORT, host);
+  });
+if (!(await portFree("127.0.0.1")) || !(await portFree("::1"))) {
+  console.error(`Port ${PORT} is in use. Stop whatever is running there and try again.`);
+  process.exit(1);
+}
+
+const server = spawn("node_modules/.bin/astro", ["dev", "--port", String(PORT), "--ignore-lock"], {
+  stdio: ["ignore", "ignore", "inherit"],
+});
 const stop = () => server.kill();
 process.on("exit", stop);
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(1));
 
 async function waitForServer() {
   for (let i = 0; i < 120; i++) {
-    if (server.exitCode !== null) throw new Error(`astro dev exited (is port ${PORT} in use?)`);
+    if (server.exitCode !== null) throw new Error("astro dev exited before it was ready");
     try {
       if ((await fetch(`${base}/og`)).status === 200) return;
     } catch {
@@ -53,6 +71,7 @@ const inspect = ([width, height, maxLines]) => {
   if (title.scrollWidth > title.clientWidth + 1) problems.push("a word in the title is too wide");
   const style = getComputedStyle(title);
   const lines = Math.round(rect.height / parseFloat(style.lineHeight));
+  if (!Number.isFinite(lines)) problems.push(`can't count the title's lines (line-height: ${style.lineHeight})`);
   if (lines > maxLines) problems.push(`the title takes ${lines} lines`);
   for (const sibling of title.parentElement.children) {
     if (sibling === title) continue;
@@ -64,12 +83,22 @@ const inspect = ([width, height, maxLines]) => {
   const family = style.fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "");
   const loaded = [...document.fonts].some((face) => face.status === "loaded" && face.family.replace(/^["']|["']$/g, "") === family);
   if (!loaded) problems.push(`the title font (${family}) didn't load`);
+  const failed = [...document.fonts].filter((face) => face.status === "error").map((face) => face.family);
+  if (failed.length) problems.push(`fonts failed to load: ${[...new Set(failed)].join(", ")}`);
   return problems;
 };
 
 async function run() {
   await waitForServer();
   const browser = await chromium.launch();
+  try {
+    return await shoot(browser);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function shoot(browser) {
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 1,
@@ -95,15 +124,16 @@ async function run() {
     }
     const file = imageFile(path);
     await mkdir(dirname(file), { recursive: true });
-    await page.locator("[data-og-card]").screenshot({ path: file, type: "jpeg", quality: 88 });
+    await page.locator("[data-og-card]").screenshot({ path: file, type: "jpeg", quality: 88, animations: "disabled" });
     written.add(file);
     manifest[path] = hash;
     console.log(`${file}  ${Math.round((await stat(file)).size / 1024)} kB`);
   }
-  await browser.close();
-
   if (failures.length) {
-    console.error(`\nNothing was removed and the manifest wasn't updated. Fix these cards:\n  ${failures.join("\n  ")}`);
+    console.error(
+      `\nThe cards above were rewritten, but nothing was removed and the manifest wasn't updated,` +
+        ` so \`npm test\` will report them until this passes. Fix these cards:\n  ${failures.join("\n  ")}`,
+    );
     return 1;
   }
 

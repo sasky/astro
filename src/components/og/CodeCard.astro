@@ -2,7 +2,6 @@
 // Share card for Code: the terminal, a prompt, "# title" and the block cursor.
 import Prompt from "../code/Prompt.astro";
 import Texture from "../site/Texture.astro";
-import { SITE } from "../../data/site";
 import type { OgCard } from "../../lib/og";
 
 interface Props {
@@ -22,7 +21,7 @@ const size = length > 56 ? 52 : length > 36 ? 62 : length > 22 ? 76 : 96;
       <span class="hash">#</span>{" "}{card.title}<span class="og-cursor"></span>
     </h1>
     <p class="foot">
-      <span class="wordmark"><span class="mark"></span>{SITE.name}</span>
+      <span class="wordmark"><span class="mark"></span>{card.site}</span>
       {card.tags && <span class="tags">{card.tags.map((tag) => `[${tag}]`).join(" ")}</span>}
     </p>
   </div>

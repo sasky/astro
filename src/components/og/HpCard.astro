@@ -7,8 +7,6 @@ import portrait from "../../assets/hero/portrait-cutout.webp";
 import silhouette from "../../assets/hero/mask-silhouette.png";
 import Dymo from "../site/Dymo.astro";
 import Texture from "../site/Texture.astro";
-import { hero } from "../../data/home";
-import { SITE } from "../../data/site";
 import type { OgCard } from "../../lib/og";
 
 interface Props {
@@ -19,6 +17,8 @@ const { card } = Astro.props;
 const isHome = card.kind === "home";
 const { length } = card.title;
 const size = isHome ? 68 : length > 56 ? 62 : length > 36 ? 76 : length > 22 ? 92 : 116;
+// Home sets part of its title in the hero's orange highlight.
+const [before, after] = card.highlight ? card.title.split(card.highlight) : [card.title, ""];
 const masks = `--mask-sil: url(${silhouette.src}); --mask-jacket: url(${jacket.src})`;
 ---
 
@@ -47,18 +47,18 @@ const masks = `--mask-sil: url(${silhouette.src}); --mask-jacket: url(${jacket.s
     {card.label ? <Dymo tone="navy" tilt={-2} class="label">{card.label}</Dymo> : <span />}
     <h1 class="title" data-og-title style={`font-size: ${size}px`}>
       {
-        isHome ? (
+        card.highlight ? (
           <>
-            {hero.titleBefore}
-            <em>{hero.titleHighlight}</em>
-            {hero.titleAfter}
+            {before}
+            <em>{card.highlight}</em>
+            {after}
           </>
         ) : (
           card.title
         )
       }
     </h1>
-    <p class="wordmark"><span class="mark"></span>{SITE.name}</p>
+    <p class="wordmark"><span class="mark"></span>{card.site}</p>
   </div>
 </div>
 
