@@ -14,7 +14,7 @@ Home (`/`) has the hero, the about section, a door into each section and a tag b
 
 ## Getting started
 
-Node 24.21 or later (see `.nvmrc`).
+Node 26.14 or later (pinned in `mise.toml` and `.nvmrc`).
 
 ```sh
 npm install
