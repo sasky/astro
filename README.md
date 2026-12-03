@@ -45,6 +45,8 @@ Other optional fields (`src/content.config.ts` has the full schema):
 | `excerpt` | Overrides the computed excerpt that the On listing shows for its headliner. |
 | `pico8` | A cart name in `public/pico8/`; Code posts with it get the game panel. |
 
+Then run `npm run og` to make the post's share image (the card shown when its link is shared), and commit `public/og/` and `src/data/og-manifest.json` with the post. `npm test` fails if any page's image is missing or out of date, for example after changing a title or a tag.
+
 Notes by section:
 
 - **Descriptions** can strike words out with `~~`: `Top ~~Ten~~ Nine`. The On pages and the tag lists show them crossed out; the meta description and the feed leave them out.
@@ -71,6 +73,10 @@ Section names, blurbs and intros are in `src/data/sections.ts`, and Home's copy 
 - **Fonts:** the Astro Fonts API downloads and self-hosts them at build time (`fonts` in `astro.config.mjs`).
 - **Markdown:** Sätteri, Astro 7's pipeline, with the `onTips` plugin and a custom Shiki theme (`src/shiki/sasky-terminal.json`).
 - **URLs:** no trailing slash, and pages build as `code.html` and so on (`build.format: "file"`). Old URLs are 301'd in `public/_redirects`.
+- **Share images:** every page except the 404 has a 1200×630 `og:image` in `public/og/`.
+  - Each is a screenshot of a card built from the site's own components (`src/components/og/`): the eye for Meditations, the plus marks for Home, Life and tags, the prompt and cursor for Code.
+  - In `astro dev`, `/og` lists the cards and `/og/<page path>` shows one. These pages aren't in the production build.
+  - `src/lib/og.ts` lists the cards and fingerprints what each shows. After changing a card's design, bump `OG_VERSION` there and run `npm run og`.
 - **Client JS:** three small scripts in `src/scripts/`: the tag browser, video cards and copy buttons. Everything works without them.
 
 ## Scripts
@@ -83,6 +89,7 @@ Section names, blurbs and intros are in `src/data/sections.ts`, and Home's copy 
 | `npm run check` | `astro check` (types and templates) |
 | `npm test` | Unit and component tests (Vitest, run in `America/Los_Angeles` to catch time-zone slips) |
 | `npm run test:e2e` | Browser tests (Playwright) against the built site, including accessibility (axe) and network budgets |
+| `npm run og` | Screenshots every share-image card into `public/og/` and updates `src/data/og-manifest.json`. Starts its own dev server on port 4323 |
 | `npm run check:links` | Every link in `dist/` resolves and follows the URL rules |
 | `npm run check:redirects -- --dist` | Every redirect in `public/_redirects` points at a built page |
 | `npm run check:redirects -- --url <base>` | A running server answers each redirect correctly |
