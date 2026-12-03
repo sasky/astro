@@ -34,3 +34,20 @@ test("links an icon that exists, so browsers don't request a missing /favicon.ic
   expect(href).toBe("/favicon.svg");
   expect(existsSync(`public${href}`)).toBe(true);
 });
+
+test("indexable pages point at their share image", async () => {
+  const html = await render({});
+  expect(html).toContain('<meta property="og:image" content="https://sasky.nz/og/code/hide-n-seek-game.jpg">');
+  expect(html).toContain('<meta property="og:image:width" content="1200">');
+  expect(html).toContain('<meta property="og:image:height" content="630">');
+  expect(html).toContain('<meta property="og:image:alt" content="T">');
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+  expect(html).toContain('<meta name="twitter:image" content="https://sasky.nz/og/code/hide-n-seek-game.jpg">');
+});
+
+test("noindex pages have no share image", async () => {
+  const html = await render({ noindex: true });
+  expect(html).not.toContain("og:image");
+  expect(html).not.toContain("twitter:image");
+  expect(html).toContain('<meta name="twitter:card" content="summary">');
+});
